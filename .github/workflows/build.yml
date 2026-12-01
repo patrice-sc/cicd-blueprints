@@ -19,17 +19,17 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up build tools
-        run: |
-          # TODO: Install or configure the runtime and tools your app needs.
-          echo "Replace this step with your toolchain setup"
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
 
-      - name: Build app from src
-        working-directory: src
-        run: |
-          # TODO: Replace with your install and build commands.
-          # Example for Node.js: npm ci && npm run build
-          echo "Replace this step with your app's build command"
+      - name: Publish container
+        uses: ./.github/actions/dotnet-publish-container
+        with:
+          project-path: src/YourApp/YourApp.csproj
+          configuration: Release
+          container-image-name: demo-app
 
       - name: Save build number to aws/
         if: github.event_name != 'pull_request'

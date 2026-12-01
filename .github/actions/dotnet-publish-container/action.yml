@@ -1,0 +1,43 @@
+name: Publish .NET container
+description: Publish a .NET project as a container image, then list and inspect it with Docker.
+
+inputs:
+  project-path:
+    description: Path to the .NET project file or project directory.
+    required: true
+  configuration:
+    description: Build configuration to publish.
+    required: false
+    default: Release
+  container-image-name:
+    description: Name to assign to the published container image.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Run dotnet publish
+      shell: bash
+      env:
+        PROJECT_PATH: ${{ inputs.project-path }}
+        CONFIGURATION: ${{ inputs.configuration }}
+        CONTAINER_IMAGE_NAME: ${{ inputs.container-image-name }}
+        BUILD_NUMBER: ${{ github.run_number }}
+        COMMIT_SHA: ${{ github.sha }}
+      run: |
+        IMAGE_TAGS="v${BUILD_NUMBER};sha-${COMMIT_SHA}"
+        dotnet publish "$PROJECT_PATH" --configuration "$CONFIGURATION" -t:PublishContainer "-p:ContainerImageName=$CONTAINER_IMAGE_NAME" "-p:ContainerImageTags=$IMAGE_TAGS"
+
+    - name: List published Docker image
+      shell: bash
+      env:
+        CONTAINER_IMAGE_NAME: ${{ inputs.container-image-name }}
+      run: docker image ls "$CONTAINER_IMAGE_NAME"
+
+    - name: Inspect published Docker image
+      shell: bash
+      env:
+        CONTAINER_IMAGE_NAME: ${{ inputs.container-image-name }}
+        BUILD_NUMBER: ${{ github.run_number }}
+        COMMIT_SHA: ${{ github.sha }}
+      run: docker image inspect "$CONTAINER_IMAGE_NAME:v$BUILD_NUMBER" "$CONTAINER_IMAGE_NAME:sha-$COMMIT_SHA"
