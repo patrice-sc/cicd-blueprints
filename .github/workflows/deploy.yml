@@ -8,10 +8,15 @@ on:
     paths:
       - "aws/**"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Source build"]
+    types: [completed]
+    branches: [main]
 
 jobs:
   dev:
     name: Message for dev
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     environment: dev
     steps:
