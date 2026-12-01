@@ -26,7 +26,7 @@ runs:
         COMMIT_SHA: ${{ github.sha }}
       run: |
         IMAGE_TAGS="v${BUILD_NUMBER};sha-${COMMIT_SHA}"
-        dotnet publish "$PROJECT_PATH" --configuration "$CONFIGURATION" -t:PublishContainer "-p:ContainerImageName=$CONTAINER_IMAGE_NAME" "-p:ContainerImageTags=$IMAGE_TAGS"
+        dotnet publish "$PROJECT_PATH" --configuration "$CONFIGURATION" -t:PublishContainer "-p:ContainerImageName=$CONTAINER_IMAGE_NAME" "-p:ContainerImageTags=\"$IMAGE_TAGS\""
 
     - name: List published Docker image
       shell: bash
