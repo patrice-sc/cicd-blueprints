@@ -1,0 +1,37 @@
+name: Environment messages
+
+on:
+  push:
+    paths:
+      - "aws/**"
+  pull_request:
+    paths:
+      - "aws/**"
+  workflow_dispatch:
+
+jobs:
+  dev:
+    name: Message for dev
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Show environment message
+        run: echo "Operating on dev environment (message only; no deployment configured)"
+
+  uat:
+    name: Message for uat
+    needs: dev
+    runs-on: ubuntu-latest
+    environment: uat
+    steps:
+      - name: Show environment message
+        run: echo "Operating on uat environment (message only; no deployment configured)"
+
+  prd:
+    name: Message for prd
+    needs: uat
+    runs-on: ubuntu-latest
+    environment: prd
+    steps:
+      - name: Show environment message
+        run: echo "Operating on prd environment (message only; no deployment configured)"
